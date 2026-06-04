@@ -1,0 +1,119 @@
+.card {
+  background: var(--surface);
+  border: 2px solid var(--border-color);
+  border-radius: 0.5rem;
+  overflow: hidden;
+  cursor: pointer;
+  position: relative;            /* needed so z-index works on hover */
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  display: flex;
+  flex-direction: column;
+  width: 120px;
+  height: auto;
+}
+
+/* Generic hover — overridden per context below */
+.card:hover {
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+  border-color: var(--primary-color);
+}
+
+.card.selected {
+  border-color: var(--secondary-color);
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.2);
+  transform: scale(1.05);
+}
+
+.card-image {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  background-color: var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.card-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Crop thick colored border frame (~15 % each side in the PNG). */
+  transform: scale(1.3);
+  transform-origin: center center;
+}
+
+.card-placeholder {
+  position: absolute;
+  inset: 0;
+  display: none; /* shown only on image load error via onError handler */
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--border-color), var(--bg-color));
+  color: var(--text-secondary);
+  text-align: center;
+  padding: 0.5rem;
+}
+
+.card-placeholder p {
+  margin: 0;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.card-placeholder small {
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+
+.card-label {
+  padding: 0.5rem 0.75rem;
+  background: var(--surface);
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+}
+
+.card-name {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--text-primary);
+  /* Reserve exactly two lines so every card aligns. */
+  line-height: 1.25;
+  min-height: calc(2 * 1.25em);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.card-points {
+  margin: 0;
+  font-size: 0.7rem;
+  font-weight: bold;
+  color: #4caf50;
+  background: #f1f8e9;
+  padding: 0.2rem 0.5rem;
+  border-radius: 3px;
+  text-align: center;
+}
+
+/* ── Crop mode: hide label and clip image to top 2/3 ── */
+.card.card-cropped .card-image {
+  aspect-ratio: 1 / 1; /* square → clips bottom third of the portrait image */
+}
+
+.card.card-cropped .card-image img {
+  object-position: top center; /* align from top so bottom explanatory text is clipped */
+}
+
+.card.card-cropped .card-label {
+  display: none;
+}

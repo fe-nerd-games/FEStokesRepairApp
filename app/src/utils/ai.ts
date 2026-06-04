@@ -1,0 +1,172 @@
+import type { Card, GameState, Stack } from '../types';
+import { validateStability, getStabilizationBonus } from './scoring';
+
+export type AIAction =
+  | { type: 'closeStack'; stackId: string; stable: boolean; optimal: boolean; robust: boolean }
+  | { type: 'playCard'; cardId: string; stackId: string }
+  | { type: 'discard'; cardId: string }
+  | { type: 'endTurn' };
+
+/**
+ * Compute the full sequence of actions the AI will take this turn.
+ * Order: optionally close one stable stack → play or discard a card → end turn.
+ * forbiddenStackIds: stacks the human already rejected closing this turn.
+ */
+export function computeAITurn(game: GameState, forbiddenStackIds: Set<string> = new Set()): AIAction[] {
+  const actions: AIAction[] = [];
+  const hand = game.players[game.currentPlayerIdx].hand;
+  const numPlayers = game.players.length;
+  const noPlayStreak = game.noPlayStreak ?? 0;
+
+  // Emergency: a full round passed with no card placements — clear a stuck stack.
+  // This runs before normal close logic so the freed stack is immediately available.
+  if (noPlayStreak >= numPlayers) {
+    const emergencyStack = pickStackToReset(game.stacks, forbiddenStackIds);
+    if (emergencyStack) {
+      // Close it as unstable (score=0) to reset the mesh and free the slots.
+      actions.push({ type: 'closeStack', stackId: emergencyStack.id, stable: false, optimal: false, robust: false });
+      actions.push({ type: 'endTurn' });
+      return actions;
+    }
+  }
+
+  // 1. Close the highest-scoring stable+complete stack (before playing a card).
+  const stackToClose = pickStackToClose(game.stacks, forbiddenStackIds);
+  if (stackToClose) {
+    const [stable, optimal, robust] = validateStability(
+      stackToClose.velocitySpace,
+      stackToClose.pressureSpace,
+      stackToClose.extras,
+      stackToClose.meshType,
+    );
+    actions.push({ type: 'closeStack', stackId: stackToClose.id, stable, optimal, robust });
+  }
+
+  // 2. Play the best card; fall back to random playable card; fall back to discard.
+  if (hand.length > 0) {
+    const play = pickBestPlay(hand, game.stacks);
+    if (play) {
+      actions.push({ type: 'playCard', cardId: play.cardId, stackId: play.stackId });
+    } else {
+      // Fallback: try any playable card on any stack (random order to avoid loops).
+      const random = pickRandomPlay(hand, game.stacks);
+      if (random) {
+        actions.push({ type: 'playCard', cardId: random.cardId, stackId: random.stackId });
+      } else if (game.config.allowDiscard) {
+        // No card can be placed anywhere — discard a random card.
+        const idx = Math.floor(Math.random() * hand.length);
+        actions.push({ type: 'discard', cardId: hand[idx].id });
+      }
+      // If discard also isn't allowed and nothing is playable, just end the turn.
+    }
+  }
+
+  actions.push({ type: 'endTurn' });
+  return actions;
+}
+
+// ── helpers ──────────────────────────────────────────────────────────────────
+
+/** Pick the least-useful stack to force-reset during a stuck round. Prefers fewest cards, then no vel+pres. */
+function pickStackToReset(stacks: Stack[], forbidden: Set<string> = new Set()): Stack | null {
+  const candidates = stacks.filter(s => !forbidden.has(s.id));
+  if (candidates.length === 0) return null;
+  return candidates.reduce((worst, s) => {
+    const worstScore = (worst.velocitySpace ? 2 : 0) + (worst.pressureSpace ? 2 : 0) + worst.extras.length;
+    const sScore     = (s.velocitySpace     ? 2 : 0) + (s.pressureSpace     ? 2 : 0) + s.extras.length;
+    return sScore < worstScore ? s : worst;
+  });
+}
+
+function pickStackToClose(stacks: Stack[], forbidden: Set<string> = new Set()): Stack | null {
+  const candidates = stacks.filter(
+    s => !forbidden.has(s.id) && s.velocitySpace && s.pressureSpace &&
+      validateStability(s.velocitySpace, s.pressureSpace, s.extras, s.meshType)[0],
+  );
+  if (candidates.length === 0) return null;
+  return candidates.reduce((best, s) => s.extras.length > best.extras.length ? s : best);
+}
+
+function canPlay(card: Card, stack: Stack): boolean {
+  if (card.discretization?.velocitySpace && stack.velocitySpace) return false;
+  if (card.discretization?.pressureSpace && stack.pressureSpace) return false;
+  return true;
+}
+
+function scorePlay(card: Card, stack: Stack): number {
+  const v = card.discretization?.velocitySpace;
+  const p = card.discretization?.pressureSpace;
+  const extras = card.discretization?.extras ?? [];
+
+  if (extras.length > 0) {
+    // Duplicate: same extra already on the stack → wasted turn + negative pts
+    if (extras.some(e => stack.extras.includes(e as never))) return -15;
+
+    const extraCost = getStabilizationBonus(extras as never[]); // 0 for IP, negative for others
+
+    if (stack.velocitySpace && stack.pressureSpace) {
+      const before = validateStability(stack.velocitySpace, stack.pressureSpace, stack.extras, stack.meshType);
+      const after  = validateStability(stack.velocitySpace, stack.pressureSpace, [...stack.extras, ...extras], stack.meshType);
+      if (after[0] && !before[0]) return 20 + extraCost;
+      if (after[1] && !before[1]) return 6 + extraCost;
+      if (after[2] && !before[2]) return 6 + extraCost;
+      // Extra doesn't improve this stack → penalise to prefer discard or another stack
+      return extraCost - 3;
+    }
+    // Incomplete stack: IP is free (0), others cost negative pts — allow speculative IP only
+    return extraCost;
+  }
+
+  if (v) {
+    const partnerP = stack.pressureSpace;
+    if (partnerP) {
+      const [stable, optimal, robust] = validateStability(v, partnerP, stack.extras, stack.meshType);
+      if (!stable) return -8;
+      return 20 + (optimal ? 4 : 0) + (robust ? 4 : 0);
+    }
+    return 5;
+  }
+
+  if (p) {
+    const partnerV = stack.velocitySpace;
+    if (partnerV) {
+      const [stable, optimal, robust] = validateStability(partnerV, p, stack.extras, stack.meshType);
+      if (!stable) return -8;
+      return 20 + (optimal ? 4 : 0) + (robust ? 4 : 0);
+    }
+    return 5;
+  }
+
+  return 0;
+}
+
+function pickBestPlay(hand: Card[], stacks: Stack[]): { cardId: string; stackId: string } | null {
+  let best = { score: -Infinity, cardId: '', stackId: '' };
+
+  for (const card of hand) {
+    for (const stack of stacks) {
+      if (!canPlay(card, stack)) continue;
+      const score = scorePlay(card, stack);
+      if (score > best.score) {
+        best = { score, cardId: card.id, stackId: stack.id };
+      }
+    }
+  }
+
+  // Don't play a card with a very negative score — better to discard if allowed.
+  if (best.score === -Infinity || best.score < -5) return null;
+  return best.cardId ? { cardId: best.cardId, stackId: best.stackId } : null;
+}
+
+/** Try cards in random order; return the first (card, stack) pair that is playable. */
+function pickRandomPlay(hand: Card[], stacks: Stack[]): { cardId: string; stackId: string } | null {
+  const cards = [...hand].sort(() => Math.random() - 0.5);
+  const shuffledStacks = [...stacks].sort(() => Math.random() - 0.5);
+  for (const card of cards) {
+    for (const stack of shuffledStacks) {
+      if (canPlay(card, stack)) return { cardId: card.id, stackId: stack.id };
+    }
+  }
+  return null;
+}
+

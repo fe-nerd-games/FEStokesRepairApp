@@ -1,0 +1,127 @@
+.stack-display {
+  border: 2px solid var(--border-color);
+  border-radius: 8px;
+  padding: 16px;
+  background: var(--surface-alt);
+  margin: 12px;
+  transition: all 0.2s ease;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.stack-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 8px;
+}
+
+.stack-header h3 {
+  margin: 0;
+  font-size: 18px;
+  color: var(--text-primary);
+}
+
+.btn-close-stack {
+  padding: 6px 12px;
+  background: #f44336;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: bold;
+  transition: background 0.2s ease;
+}
+
+.btn-close-stack:hover {
+  background: #d32f2f;
+}
+
+.btn-close-stack.disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
+
+/* Card slots grid */
+.stack-slots {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 10px;
+  flex: 1;
+  align-items: flex-start;
+}
+
+.stack-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.slot-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Empty slot — reuses .card shell so dimensions match exactly */
+.empty-slot-card {
+  cursor: default;
+  background: rgba(255, 255, 255, 0.4);
+}
+
+/* Suppress all hover effects on empty slots */
+.empty-slot-card:hover {
+  transform: none !important;
+  box-shadow: none !important;
+  border-color: inherit !important;
+}
+
+/* card-image area: column layout to stack label + hint */
+.empty-slot-image {
+  flex-direction: column;
+  gap: 6px;
+  background: transparent;
+}
+
+.slot-empty-label {
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.7;
+}
+
+.slot-empty-hint {
+  font-style: italic;
+  font-size: 11px;
+  color: #bbb;
+}
+
+/* Zoom is now handled by CardComponent portal */
+
+/* Extras: multiple cards in a row */
+.extras-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+@media (max-width: 768px) {
+  .stack-display {
+    margin: 8px;
+    padding: 12px;
+  }
+
+  .stack-header h3 {
+    font-size: 16px;
+  }
+
+
+}

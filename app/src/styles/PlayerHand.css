@@ -1,0 +1,267 @@
+.player-hand {
+  background: var(--surface);
+  border-top: 3px solid var(--primary-color);
+  padding: 16px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  margin: 16px;
+  position: relative;
+}
+
+/* Grayed-out waiting state (CPU turn) */
+.hand-disabled {
+  opacity: 0.45;
+  pointer-events: none;
+  border-top-color: var(--text-secondary);
+}
+
+.hand-waiting-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.player-hand.empty {
+  text-align: center;
+  color: #999;
+  font-style: italic;
+  padding: 32px;
+}
+
+.hand-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.hand-header h4 {
+  margin: 0;
+  font-size: 16px;
+  color: var(--text-primary);
+  font-weight: bold;
+}
+
+
+.hand-cards {
+  display: flex;
+  gap: 12px;
+  padding-bottom: 8px;
+  flex-wrap: wrap;
+  overflow: visible; /* portal zoom must not be clipped */
+}
+
+.hand-card-wrapper {
+  flex: 0 0 auto;
+}
+
+.hand-card-container {
+  flex: 0 0 auto;
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.2s ease;
+  border-radius: 8px;
+}
+
+/* Zoom is now handled by CardComponent portal — no CSS hover transform here */
+
+.hand-card-container.selected {
+  outline: 3px solid #2196f3;
+  border-radius: 8px;
+  background: rgba(33, 150, 243, 0.1);
+  padding: 4px;
+}
+
+.card-action-panel {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--surface);
+  border-top: 3px solid #2196f3;
+  padding: 20px;
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.2);
+  max-height: 50vh;
+  overflow-y: auto;
+  animation: slideUp 0.3s ease;
+  z-index: 900;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.action-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #ddd;
+}
+
+.action-header h5 {
+  margin: 0;
+  font-size: 18px;
+  color: var(--text-primary);
+}
+
+.btn-close-panel {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: #999;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-close-panel:hover {
+  color: #333;
+}
+
+.action-buttons-group {
+  margin-bottom: 16px;
+}
+
+.action-buttons-group strong {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+.stack-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+}
+
+.btn-stack {
+  padding: 12px;
+  border: 2px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text-primary);
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-stack.valid {
+  border-color: #4caf50;
+  color: #4caf50;
+}
+
+.btn-stack.valid:hover {
+  background: #4caf50;
+  color: white;
+}
+
+.btn-stack.invalid {
+  border-color: #ccc;
+  color: #999;
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.btn-discard {
+  width: 100%;
+  padding: 12px;
+  background: #f44336;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background 0.2s ease;
+}
+
+.btn-discard:hover {
+  background: #d32f2f;
+}
+
+.warning {
+  color: #ff6f00;
+  font-size: 14px;
+  margin-top: 12px;
+  padding: 12px;
+  background: #fff3e0;
+  border-left: 4px solid #ff6f00;
+  border-radius: 4px;
+}
+
+.end-turn-section {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 2px solid #e0e0e0;
+}
+
+.btn-end-turn {
+  width: 100%;
+  padding: 16px;
+  background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(33, 150, 243, 0.3);
+}
+
+.btn-end-turn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(33, 150, 243, 0.4);
+}
+
+.btn-end-turn:active {
+  transform: translateY(0);
+}
+
+.turn-end-panel {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 2px solid #e0e0e0;
+}
+
+@media (max-width: 768px) {
+  .player-hand {
+    margin: 12px;
+    padding: 12px;
+  }
+
+  .hand-cards {
+    gap: 8px;
+  }
+
+  .card-action-panel {
+    padding: 16px;
+  }
+
+  .stack-buttons {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,347 @@
+.game-setup {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Scattered card backs in background */
+.setup-bg-cards {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.setup-bg-card {
+  position: absolute;
+  width: 80px;
+  border-radius: 6px;
+  opacity: 0.18;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.setup-bg-card--faceup {
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+/* Dark mode toggle on setup page */
+.btn-dark-toggle-setup {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 10;
+  background: rgba(255, 255, 255, 0.2);
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
+  border-radius: 20px;
+  padding: 0.35rem 0.9rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+  color: white;
+  backdrop-filter: blur(4px);
+  transition: background 0.2s ease;
+}
+
+.btn-dark-toggle-setup:hover {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+/* Ensure text/form sit above background cards */
+.game-setup h1,
+.game-setup > p,
+.setup-form {
+  position: relative;
+  z-index: 1;
+}
+
+.game-setup h1 {
+  color: white;
+  font-size: 3rem;
+  margin-bottom: 0.5rem;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.game-setup > p {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 1.2rem;
+  margin-bottom: 2rem;
+}
+
+.setup-form {
+  background: rgba(255, 255, 255, 0.97);
+  padding: 2.5rem;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  width: 100%;
+  max-width: 500px;
+  max-height: 80vh;
+  overflow-y: auto;
+  color: #1e293b;
+}
+
+.form-section {
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.form-section:last-of-type {
+  border-bottom: none;
+}
+
+.form-section h3 {
+  margin: 0 0 1rem 0;
+  font-size: 1.2rem;
+  color: #1e293b;
+  border-bottom: 2px solid #667eea;
+  padding-bottom: 0.5rem;
+}
+
+.form-group {
+  margin-bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.form-group label {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: #1e293b;
+  font-size: 0.95rem;
+}
+
+.form-group input[type="text"] {
+  width: 100%;
+  padding: 0.75rem;
+  border: 2px solid #e2e8f0;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-family: inherit;
+  background: white;
+  color: #1e293b;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.form-group input[type="text"]:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.number-input-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.number-input-row .help-text {
+  margin: 0;
+  flex: 1;
+}
+
+.number-input {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.number-input button {
+  background: #667eea;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  width: 36px;
+  height: 36px;
+  font-size: 18px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background 0.2s ease;
+}
+
+.number-input button:hover {
+  background: #5568d3;
+}
+
+.number-input span {
+  font-size: 18px;
+  font-weight: bold;
+  min-width: 40px;
+  text-align: center;
+  color: #1e293b;
+}
+
+.form-group.checkbox {
+  flex-direction: row;
+  align-items: center;
+}
+
+.form-group.checkbox label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0;
+  cursor: pointer;
+}
+
+.form-group.checkbox input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  accent-color: #667eea;
+}
+
+.help-text {
+  font-size: 0.85rem;
+  color: #999;
+  margin: 0.25rem 0 0 0;
+  font-style: italic;
+}
+
+/* Player row: name input + CPU toggle side by side */
+.form-group.player-row {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.form-group.player-row label {
+  flex-shrink: 0;
+  margin-bottom: 0;
+  min-width: 70px;
+}
+
+.form-group.player-row input[type="text"] {
+  flex: 1;
+  min-width: 120px;
+  margin-bottom: 0;
+  padding: 0.5rem 0.75rem;
+}
+
+.form-group.player-row input[type="text"]:disabled {
+  background: #f5f5f5;
+  color: #999;
+  border-color: #e0e0e0;
+}
+
+.cpu-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #6c5ce7;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.cpu-toggle input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #6c5ce7;
+  cursor: pointer;
+}
+
+.setup-form button.btn-primary {
+  width: 100%;
+  padding: 0.9rem 1.5rem;
+  margin-top: 1rem;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.setup-form button.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+}
+
+.setup-form button.btn-primary:active {
+  transform: translateY(0);
+}
+
+/* ── Dark mode overrides for setup form ── */
+[data-theme="dark"] .setup-form {
+  background: rgba(15, 23, 42, 0.93);
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.55);
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .form-section {
+  border-bottom-color: #334155;
+}
+
+[data-theme="dark"] .form-section h3 {
+  color: #f1f5f9;
+  border-bottom-color: #818cf8;
+}
+
+[data-theme="dark"] .form-group label {
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .number-input span {
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .form-group input[type="text"] {
+  background: #1e293b;
+  color: #f1f5f9;
+  border-color: #475569;
+}
+
+[data-theme="dark"] .form-group input[type="text"]:focus {
+  border-color: #818cf8;
+  box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.2);
+}
+
+[data-theme="dark"] .form-group.player-row input[type="text"]:disabled {
+  background: #0f172a;
+  color: #64748b;
+  border-color: #334155;
+}
+
+[data-theme="dark"] .help-text {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .cpu-toggle {
+  color: #a78bfa;
+}
+
+@media (max-width: 768px) {
+  .game-setup {
+    padding: 1rem;
+  }
+
+  .game-setup h1 {
+    font-size: 2rem;
+  }
+
+  .game-setup > p {
+    font-size: 1rem;
+  }
+
+  .setup-form {
+    padding: 1.5rem;
+    width: 100%;
+  }
+
+  .form-section {
+    margin-bottom: 1.5rem;
+  }
+}
