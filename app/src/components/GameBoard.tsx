@@ -8,6 +8,7 @@ import StackDisplay from './StackDisplay';
 import PlayerHand from './PlayerHand';
 import TableSidebar from './TableSidebar';
 import CardComponent from './CardComponent';
+import AIRulesModal from './AIRulesModal';
 import { withBase } from '../utils/assets';
 import '../styles/GameBoard.css';
 
@@ -159,6 +160,7 @@ export default function GameBoard() {
   const hasPlayedCardThisTurn = useGameStore((state) => state.hasPlayedCardThisTurn());
 
   const [dark, toggleDark] = useDarkMode();
+  const [showAIRules, setShowAIRules] = useState(false);
 
   // Close-stack modal
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
@@ -497,6 +499,9 @@ export default function GameBoard() {
           <p>Turn: {game.turn} / 20</p>
           <p><strong>Team Score: {teamScore}</strong></p>
           <div className="header-toggles">
+            <button className="btn-pts-toggle" onClick={() => setShowAIRules(true)} title="How the computer plays">
+              🤖 CPU rules
+            </button>
             <button className="btn-pts-toggle" onClick={() => setCropCards(p => !p)} title="Toggle card crop">
               {cropCards ? '⬜ full' : '⬛ crop'}
             </button>
@@ -865,6 +870,9 @@ export default function GameBoard() {
           </div>
         </div>
       )}
+
+      {/* ── CPU rules help ── */}
+      {showAIRules && <AIRulesModal onClose={() => setShowAIRules(false)} />}
     </div>
   );
 }

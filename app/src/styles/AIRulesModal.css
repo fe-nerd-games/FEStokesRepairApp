@@ -1,0 +1,57 @@
+.modal-content.ai-rules {
+  max-width: 560px;
+  text-align: left;
+  line-height: 1.5;
+}
+
+.ai-rules-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.ai-rules-header h2 {
+  margin: 0;
+}
+
+.ai-rules-close {
+  background: none;
+  border: none;
+  font-size: 1.1rem;
+  cursor: pointer;
+  color: var(--text-secondary);
+  padding: 0.25rem 0.5rem;
+  line-height: 1;
+}
+
+.ai-rules-close:hover {
+  color: var(--text-primary);
+}
+
+.ai-rules-intro {
+  color: var(--text-secondary);
+  margin: 0 0 0.75rem;
+}
+
+.ai-rules-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.ai-rules-list ul {
+  margin: 0.35rem 0 0;
+  padding-left: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  color: var(--text-secondary);
+}
+
+.ai-rules-list strong {
+  color: var(--text-primary);
+}

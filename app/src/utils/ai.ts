@@ -1,4 +1,4 @@
-import type { Card, GameState, Stack } from '../types';
+import type { Card, GameState, Stack, VelocitySpace, PressureSpace } from '../types';
 import { validateStability, getStabilizationBonus } from './scoring';
 
 export type AIAction =
@@ -53,9 +53,13 @@ export function computeAITurn(game: GameState, forbiddenStackIds: Set<string> = 
       if (random) {
         actions.push({ type: 'playCard', cardId: random.cardId, stackId: random.stackId });
       } else if (game.config.allowDiscard) {
-        // No card can be placed anywhere — discard a random card.
-        const idx = Math.floor(Math.random() * hand.length);
-        actions.push({ type: 'discard', cardId: hand[idx].id });
+        // Prefer discarding a stabilization that can't help any stack (per the
+        // "only stabilize when it may be useful" rule); else discard at random.
+        const uselessExtra = hand.find(
+          c => isStabilization(c) && game.stacks.every(s => stabilizationGain(c, s) === null),
+        );
+        const cardToDiscard = uselessExtra ?? hand[Math.floor(Math.random() * hand.length)];
+        actions.push({ type: 'discard', cardId: cardToDiscard.id });
       }
       // If discard also isn't allowed and nothing is playable, just end the turn.
     }
@@ -93,28 +97,67 @@ function canPlay(card: Card, stack: Stack): boolean {
   return true;
 }
 
+/** Score so negative the play is never chosen and falls below the discard threshold. */
+const NO_IMPROVEMENT = -100;
+
+const ALL_VELOCITY: VelocitySpace[] = [
+  'P1', 'P2', 'P3', 'P4', 'P1*', 'P2*', 'P3*', 'P4*',
+  'BDM1', 'BDM2', 'BDM3', 'BDM4', 'RT0', 'CR',
+];
+const ALL_PRESSURE: PressureSpace[] = ['P0', 'P1', 'P2', 'P3', 'P1*', 'P2*', 'P3*'];
+
+function isStabilization(card: Card): boolean {
+  return (card.discretization?.extras?.length ?? 0) > 0;
+}
+
+/**
+ * Score for adding this stabilization to the stack, or null when no improvement
+ * is expected anywhere on it. A stabilization "may be useful" when there is at
+ * least one way to fill the stack's still-open velocity/pressure slots — its mesh
+ * and any already-placed space stay fixed — for which the extra newly reaches a
+ * stable, optimal, or pressure-robust configuration that the same fill cannot
+ * reach without it. A fully-decided stack has only one such fill, so for it this
+ * collapses to a direct, immediate improvement.
+ */
+function stabilizationGain(card: Card, stack: Stack): number | null {
+  const extras = card.discretization?.extras ?? [];
+  if (extras.length === 0) return null;
+  // Already present → adding it again has no effect.
+  if (extras.some(e => stack.extras.includes(e as never))) return null;
+
+  const vCandidates = stack.velocitySpace ? [stack.velocitySpace] : ALL_VELOCITY;
+  const pCandidates = stack.pressureSpace ? [stack.pressureSpace] : ALL_PRESSURE;
+
+  let bestLevel = 0; // 0 = no effect, 1 = newly optimal/p-robust, 2 = newly stable
+  for (const v of vCandidates) {
+    for (const p of pCandidates) {
+      const before = validateStability(v, p, stack.extras, stack.meshType);
+      const after  = validateStability(v, p, [...stack.extras, ...extras], stack.meshType);
+      if (after[0] && !before[0]) { bestLevel = 2; break; }
+      if ((after[1] && !before[1]) || (after[2] && !before[2])) bestLevel = Math.max(bestLevel, 1);
+    }
+    if (bestLevel === 2) break;
+  }
+  if (bestLevel === 0) return null; // never useful here → better discarded
+
+  const extraCost = getStabilizationBonus(extras as never[]); // 0 for IP, negative for others
+  const decided = !!stack.velocitySpace && !!stack.pressureSpace;
+  // A guaranteed improvement on a finished pair beats a speculative one on an
+  // open stack; primary (velocity/pressure) plays still outrank speculation.
+  const base = bestLevel === 2 ? (decided ? 20 : 4) : (decided ? 6 : 2);
+  return base + extraCost;
+}
+
 function scorePlay(card: Card, stack: Stack): number {
   const v = card.discretization?.velocitySpace;
   const p = card.discretization?.pressureSpace;
   const extras = card.discretization?.extras ?? [];
 
   if (extras.length > 0) {
-    // Duplicate: same extra already on the stack → wasted turn + negative pts
-    if (extras.some(e => stack.extras.includes(e as never))) return -15;
-
-    const extraCost = getStabilizationBonus(extras as never[]); // 0 for IP, negative for others
-
-    if (stack.velocitySpace && stack.pressureSpace) {
-      const before = validateStability(stack.velocitySpace, stack.pressureSpace, stack.extras, stack.meshType);
-      const after  = validateStability(stack.velocitySpace, stack.pressureSpace, [...stack.extras, ...extras], stack.meshType);
-      if (after[0] && !before[0]) return 20 + extraCost;
-      if (after[1] && !before[1]) return 6 + extraCost;
-      if (after[2] && !before[2]) return 6 + extraCost;
-      // Extra doesn't improve this stack → penalise to prefer discard or another stack
-      return extraCost - 3;
-    }
-    // Incomplete stack: IP is free (0), others cost negative pts — allow speculative IP only
-    return extraCost;
+    // New rule: only play a stabilization when it may be useful here; otherwise
+    // it scores below the discard threshold so the AI discards it instead of
+    // dumping it on an arbitrary stack.
+    return stabilizationGain(card, stack) ?? NO_IMPROVEMENT;
   }
 
   if (v) {
@@ -158,9 +201,13 @@ function pickBestPlay(hand: Card[], stacks: Stack[]): { cardId: string; stackId:
   return best.cardId ? { cardId: best.cardId, stackId: best.stackId } : null;
 }
 
-/** Try cards in random order; return the first (card, stack) pair that is playable. */
+/**
+ * Try cards in random order; return the first (card, stack) pair that is playable.
+ * Stabilizations are excluded here — they are only ever placed by the usefulness
+ * check in scorePlay, never dumped onto an arbitrary stack as a last resort.
+ */
 function pickRandomPlay(hand: Card[], stacks: Stack[]): { cardId: string; stackId: string } | null {
-  const cards = [...hand].sort(() => Math.random() - 0.5);
+  const cards = hand.filter(c => !isStabilization(c)).sort(() => Math.random() - 0.5);
   const shuffledStacks = [...stacks].sort(() => Math.random() - 0.5);
   for (const card of cards) {
     for (const stack of shuffledStacks) {

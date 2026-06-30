@@ -48,7 +48,7 @@ Component tree (under `app/src/components/`):
 - `Game.tsx` — top-level router: shows `GameSetup` / `GameBoard` / `GameOver` based on `game.status`.
 - `GameBoard.tsx` — composes `StackDisplay`, `PlayerHand`, `TableSidebar`, game log panel. Exports `LogEntryRow` for reuse in `GameOver`.
 - `GameOver.tsx` — end screen with stats, completed discretizations (expandable with card thumbnails), 60s auto-restart countdown, and full game log.
-- `TableSidebar.tsx` — discard pile count + stacks-lost count.
+- `TableSidebar.tsx` — Deck / Discard / Completed piles share one zone, switched by tabs (`PilesPanel`); team score is always shown below the tabs.
 
 Cards live in `app/src/data/cards.ts` as typed `Card[]` arrays grouped by category. The deck is split into `playableDeck` (dealt to hands) and `meshCards` (assigned randomly to stacks at game start).
 
@@ -58,7 +58,7 @@ Cards live in `app/src/data/cards.ts` as typed `Card[]` arrays grouped by catego
 
 **Stuck-round detection**: `game.noPlayStreak` tracks how many consecutive turns had no card placed on a stack. When `noPlayStreak >= numPlayers`, the AI (`app/src/utils/ai.ts`) force-closes the least-complete stack as unstable, resetting the streak.
 
-**AI**: `computeAITurn` in `app/src/utils/ai.ts` returns a sequence of typed actions. Priority: close a complete+stable stack → play a useful card → discard → end turn. Emergency stack-discard fires when `noPlayStreak` threshold is hit.
+**AI**: `computeAITurn` in `app/src/utils/ai.ts` returns a sequence of typed actions. Priority: close a complete+stable stack → play a useful card → discard → end turn. Emergency stack-discard fires when `noPlayStreak` threshold is hit. Stabilizations are gated by `stabilizationGain`: a stabilization is only played when it *may be useful* on some stack — i.e. given the stack's fixed mesh and any already-placed space, there is at least one completion of the open velocity/pressure slots for which the extra newly reaches a stable/optimal/pressure-robust configuration (for a complete stack this collapses to a direct improvement). Otherwise it is discarded; `pickRandomPlay` never dumps stabilizations as a fallback. `AIRulesModal.tsx` documents this for players (opened via the "🤖 CPU rules" header button); keep it in sync with `ai.ts`.
 
 **Game end**: when `game.turn > 20` (hardcoded) or all players' hands are empty.
 

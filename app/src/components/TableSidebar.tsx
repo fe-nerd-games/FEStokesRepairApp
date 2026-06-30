@@ -38,40 +38,32 @@ function cardsForDisc(disc: CompletedDiscretization['discretization']): Card[] {
   return found;
 }
 
-function DeckPile({ count }: { count: number }) {
+/** Body of the Deck tab: face-down stack with the remaining card count. */
+function DeckBody({ count }: { count: number }) {
   const layers = Math.min(Math.max(count > 0 ? 3 : 0, 0), 5);
   return (
-    <div className="pile-zone">
-      <h4 className="pile-label">Deck</h4>
-      <div className="deck-stack">
-        {count === 0 ? (
-          <div className="pile-empty pile-empty-abs">Empty</div>
-        ) : (
-          Array.from({ length: layers }, (_, i) => (
-            <div key={i} className="deck-layer" style={{ bottom: i * 3, left: i * 1, zIndex: i }}>
-              <img src={CARD_BACK} alt="card" />
-            </div>
-          ))
-        )}
-        {count > 0 && <span className="deck-count-badge">{count}</span>}
-      </div>
+    <div className="deck-stack">
+      {count === 0 ? (
+        <div className="pile-empty pile-empty-abs">Empty</div>
+      ) : (
+        Array.from({ length: layers }, (_, i) => (
+          <div key={i} className="deck-layer" style={{ bottom: i * 3, left: i * 1, zIndex: i }}>
+            <img src={CARD_BACK} alt="card" />
+          </div>
+        ))
+      )}
+      {count > 0 && <span className="deck-count-badge">{count}</span>}
     </div>
   );
 }
 
-function DiscardPile({ cards, stackCount, animKey }: { cards: Card[]; stackCount: number; animKey: number }) {
+/** Body of the Discard tab: pile stats + overlapping top-3 preview (expandable). */
+function DiscardBody({ cards, stackCount, animKey }: { cards: Card[]; stackCount: number; animKey: number }) {
   const [expanded, setExpanded] = useState(false);
   const topThree = cards.slice(-3);
 
   return (
-    <div className="pile-zone sidebar-pile">
-      <h4
-        className="pile-label pile-label-toggle"
-        onClick={() => cards.length > 0 && setExpanded(e => !e)}
-        style={{ cursor: cards.length > 0 ? 'pointer' : 'default' }}
-      >
-        Discard{cards.length > 0 ? (expanded ? ' ▲' : ' ▼') : ''}
-      </h4>
+    <>
       <div className="discard-stats">
         <span title="Cards in discard pile">{cards.length} card{cards.length !== 1 ? 's' : ''}</span>
         {stackCount > 0 && (
@@ -111,11 +103,18 @@ function DiscardPile({ cards, stackCount, animKey }: { cards: Card[]; stackCount
           )}
         </div>
       )}
-    </div>
+
+      {cards.length > 0 && (
+        <button className="pile-expand-toggle" onClick={() => setExpanded(e => !e)}>
+          {expanded ? '▲ less' : '▼ more'}
+        </button>
+      )}
+    </>
   );
 }
 
-function CompletedPile({ history, teamScore }: { history: CompletedDiscretization[]; teamScore: number }) {
+/** Body of the Completed tab: overlapping preview of the latest discretization (expandable). */
+function CompletedBody({ history }: { history: CompletedDiscretization[] }) {
   const [expanded, setExpanded] = useState(false);
   const count = history.length;
   const lastDisc = count > 0 ? history[count - 1] : null;
@@ -124,15 +123,7 @@ function CompletedPile({ history, teamScore }: { history: CompletedDiscretizatio
   const topCards = lastDisc ? cardsForDisc(lastDisc.discretization).slice(-3) : [];
 
   return (
-    <div className="pile-zone sidebar-pile">
-      <h4
-        className="pile-label pile-label-toggle"
-        onClick={() => count > 0 && setExpanded(e => !e)}
-        style={{ cursor: count > 0 ? 'pointer' : 'default' }}
-      >
-        Completed ({count}){count > 0 ? (expanded ? ' ▲' : ' ▼') : ''}
-      </h4>
-
+    <>
       {expanded && lastDisc ? (
         <div className="pile-expanded">
           <div className="completed-disc-turn">Turn {lastDisc.turn} · +{lastDisc.score.total} pts</div>
@@ -163,17 +154,63 @@ function CompletedPile({ history, teamScore }: { history: CompletedDiscretizatio
         </div>
       )}
 
+      {count > 0 && (
+        <button className="pile-expand-toggle" onClick={() => setExpanded(e => !e)}>
+          {expanded ? '▲ less' : '▼ more'}
+        </button>
+      )}
+    </>
+  );
+}
+
+/** Deck, Discard and Completed piles share one zone; tabs ("Reiter") switch between them. */
+function PilesPanel({ deckCount, discardPile, discardedStackCount, history, teamScore, discardAnimKey }: Props) {
+  const [tab, setTab] = useState<'completed' | 'discard' | 'deck'>('completed');
+
+  return (
+    <div className="pile-zone sidebar-pile">
+      <div className="sidebar-tabs" role="tablist">
+        <button
+          role="tab"
+          aria-selected={tab === 'completed'}
+          className={`sidebar-tab${tab === 'completed' ? ' active' : ''}`}
+          onClick={() => setTab('completed')}
+        >
+          Completed ({history.length})
+        </button>
+        <button
+          role="tab"
+          aria-selected={tab === 'discard'}
+          className={`sidebar-tab${tab === 'discard' ? ' active' : ''}`}
+          onClick={() => setTab('discard')}
+        >
+          Discard ({discardPile.length})
+        </button>
+        <button
+          role="tab"
+          aria-selected={tab === 'deck'}
+          className={`sidebar-tab${tab === 'deck' ? ' active' : ''}`}
+          onClick={() => setTab('deck')}
+        >
+          Deck ({deckCount})
+        </button>
+      </div>
+
+      <div className="sidebar-tab-body">
+        {tab === 'completed' && <CompletedBody history={history} />}
+        {tab === 'discard' && <DiscardBody cards={discardPile} stackCount={discardedStackCount} animKey={discardAnimKey} />}
+        {tab === 'deck' && <DeckBody count={deckCount} />}
+      </div>
+
       <div className="completed-score-badge">{teamScore} pts total</div>
     </div>
   );
 }
 
-export default function TableSidebar({ deckCount, discardPile, discardedStackCount, history, teamScore, discardAnimKey }: Props) {
+export default function TableSidebar(props: Props) {
   return (
     <div className="table-sidebar">
-      <DeckPile count={deckCount} />
-      <DiscardPile cards={discardPile} stackCount={discardedStackCount} animKey={discardAnimKey} />
-      <CompletedPile history={history} teamScore={teamScore} />
+      <PilesPanel {...props} />
     </div>
   );
 }
