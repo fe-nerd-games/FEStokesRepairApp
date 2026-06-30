@@ -8,9 +8,10 @@ import StackDisplay from './StackDisplay';
 import PlayerHand from './PlayerHand';
 import TableSidebar from './TableSidebar';
 import CardComponent from './CardComponent';
+import { withBase } from '../utils/assets';
 import '../styles/GameBoard.css';
 
-const CARD_BACK = '/cards_png_mini_first/std/titlebackcard.png';
+const CARD_BACK = withBase('/cards_png_mini_first/std/titlebackcard.png');
 
 // ── Dark mode hook ────────────────────────────────────────────────
 function useDarkMode(): [boolean, () => void] {
@@ -128,7 +129,7 @@ export function LogEntryRow({ entry }: { entry: LogEntry }) {
     <li className={`game-log-entry ${typeClass}`}>
       <span className="log-turn">T{entry.turn}</span>
       {entry.cardImageUrl && (
-        <img src={entry.cardImageUrl} alt={entry.cardName ?? ''} className="log-card-thumb" />
+        <img src={withBase(entry.cardImageUrl)} alt={entry.cardName ?? ''} className="log-card-thumb" />
       )}
       <span className="log-msg">{entry.message}</span>
       {(entry.stackVelocity || entry.stackPressure) && (
@@ -835,7 +836,7 @@ export default function GameBoard() {
           borderRadius: 10,
           boxShadow: '0 8px 32px rgba(0,0,0,0.55)',
         }}>
-          <img src={hoverCardImg} alt="" style={{ width: '100%', borderRadius: 10, display: 'block' }} />
+          <img src={withBase(hoverCardImg)} alt="" style={{ width: '100%', borderRadius: 10, display: 'block' }} />
         </div>
       )}
 

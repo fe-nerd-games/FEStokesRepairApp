@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useGameStore } from '../state/gameStore';
 import type { GameConfig } from '../types';
+import { withBase } from '../utils/assets';
 import '../styles/GameSetup.css';
 
-const CARD_BACK = '/cards_png_mini_first/std/titlebackcard.png';
+const CARD_BACK = withBase('/cards_png_mini_first/std/titlebackcard.png');
 
 interface BgCard {
   top?: string; bottom?: string; left?: string; right?: string;
@@ -105,7 +106,7 @@ export default function GameSetup() {
         {BG_CARDS.map((card, i) => (
           <img
             key={i}
-            src={card.faceUp ? (card.src ?? CARD_BACK) : CARD_BACK}
+            src={card.faceUp && card.src ? withBase(card.src) : CARD_BACK}
             alt=""
             className={`setup-bg-card${card.faceUp ? ' setup-bg-card--faceup' : ''}`}
             style={{

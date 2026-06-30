@@ -2,9 +2,10 @@ import { useState } from 'react';
 import type { Card, CompletedDiscretization } from '../types';
 import { velocityCards, pressureCards, meshCards, extraCards } from '../data/cards';
 import CardComponent from './CardComponent';
+import { withBase } from '../utils/assets';
 import '../styles/TableSidebar.css';
 
-const CARD_BACK = '/cards_png_mini_first/std/titlebackcard.png';
+const CARD_BACK = withBase('/cards_png_mini_first/std/titlebackcard.png');
 
 interface Props {
   deckCount: number;

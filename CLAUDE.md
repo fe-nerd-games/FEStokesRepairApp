@@ -40,7 +40,7 @@ Types in `app/src/types/index.ts` are the contract between the store, the scorin
 
 - `Stack` — central play surface with a fixed `meshType`, one `velocitySpace` slot, one `pressureSpace` slot, and a list of `extras` (stabilizations).
 - `Discretization` — closed/scored form of a stack.
-- `GameState` — `players[]`, `stacks[]`, `deck`, `discard`, `history`, `teamScore`, `log[]`. Players share `teamScore`; the game is cooperative.
+- `GameState` — `players[]`, `stacks[]`, `deck`, `discard`, `history`, `teamScore`, `log[]`. Players share `teamScore`; the game is cooperative. Designed for 2-player hot-seat play (`getOtherPlayer` assumes exactly two players); `status` is `'setup' | 'in_progress' | 'finished'` and drives the top-level router in `Game.tsx`.
 - `LogEntry` — structured game log entry with `type`, `playerName`, `message`, optional card image/name, stack composition snapshot, and score.
 
 Component tree (under `app/src/components/`):

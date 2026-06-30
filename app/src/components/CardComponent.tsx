@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import type { Card } from '../types';
+import { withBase } from '../utils/assets';
 import '../styles/CardComponent.css';
 
 interface Props {
@@ -55,7 +56,7 @@ function CardZoomOverlay({ card, rect, showPoints, basePoints }: {
 }
 
 export default function CardComponent({ card, onClick, selected, showPoints = true, basePoints, enableZoom = false, cropCard = false }: Props) {
-  const imageUrl = card.imageUrl.startsWith('/') ? card.imageUrl : `/${card.imageUrl}`;
+  const imageUrl = withBase(card.imageUrl);
   const pts = basePoints !== undefined ? basePoints : card.basePoints;
 
   const [zoomRect, setZoomRect] = useState<DOMRect | null>(null);

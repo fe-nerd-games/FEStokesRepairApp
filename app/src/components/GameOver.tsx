@@ -5,6 +5,7 @@ import { velocityCards, pressureCards, meshCards, extraCards, rewardCards } from
 import type { CompletedDiscretization, Card } from '../types';
 import CardComponent from './CardComponent';
 import { LogEntryRow } from './GameBoard';
+import { withBase } from '../utils/assets';
 import '../styles/GameOver.css';
 
 function cardsForEntry(entry: CompletedDiscretization): Card[] {
@@ -108,7 +109,7 @@ export default function GameOver() {
           borderRadius: 10,
           boxShadow: '0 8px 32px rgba(0,0,0,0.55)',
         }}>
-          <img src={hoverImg} alt="" style={{ width: '100%', borderRadius: 10, display: 'block' }} />
+          <img src={withBase(hoverImg)} alt="" style={{ width: '100%', borderRadius: 10, display: 'block' }} />
         </div>
       )}
 
